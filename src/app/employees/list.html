@@ -1,0 +1,96 @@
+<div class="heading">
+  <h1>Сотрудники</h1>
+  @if (hr) {
+    <button mat-flat-button (click)="edit(null)">+ Добавить сотрудника</button>
+  }
+</div>
+<section class="panel">
+  <div class="filters">
+    <input
+      type="search"
+      aria-label="Поиск сотрудников"
+      #search
+      placeholder="Поиск по ФИО, ID, телефону или должности"
+      (input)="change({ search: search.value })"
+    />
+    <select aria-label="Статус" #status (change)="change({ status: status.value })">
+      <option value="">Все статусы</option>
+      <option value="active">Работает</option>
+      <option value="vacation">В отпуске</option>
+      <option value="fired">Уволен</option>
+    </select>
+  </div>
+  @if (error$$()) {
+    <p role="alert">{{ error$$() }}</p>
+  }
+  @if (employees.error()) {
+    <p role="alert">
+      Не удалось загрузить сотрудников.
+      <button mat-button (click)="employees.reload()">Повторить</button>
+    </p>
+  } @else if (employees.isLoading()) {
+    <p role="status">Загружаем сотрудников…</p>
+  } @else if (page$$(); as page) {
+    <div class="scroll">
+      <table
+        matSort
+        [matSortActive]="query$$().sort.replace('-', '')"
+        [matSortDirection]="query$$().sort.startsWith('-') ? 'desc' : 'asc'"
+        matSortDisableClear
+        (matSortChange)="sort($event)"
+      >
+        <thead>
+          <tr>
+            <th mat-sort-header="employeeId">ID</th>
+            <th mat-sort-header="fullName">ФИО</th>
+            <th mat-sort-header="phone">Телефон</th>
+            <th mat-sort-header="position">Должность</th>
+            <th mat-sort-header="status">Статус</th>
+            <th mat-sort-header="salary" [disabled]="!hr">Зарплата</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of page.data; track row.id) {
+            <tr>
+              <td>{{ row.employeeId }}</td>
+              <td>
+                <strong>{{ row.fullName }}</strong>
+              </td>
+              <td>{{ row.phone }}</td>
+              <td>{{ row.position }}</td>
+              <td>
+                <span class="badge" [class]="row.status">{{ labels[row.status] }}</span>
+              </td>
+              <td>{{ salary(user, row) }}</td>
+              <td>
+                @if (canEdit(user, row)) {
+                  <button mat-button (click)="edit(row)">
+                    {{ hr ? 'Изменить' : 'Мой телефон' }}
+                  </button>
+                }
+                @if (hr) {
+                  <button mat-button class="danger" [disabled]="deleting$$()" (click)="remove(row)">
+                    Удалить
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">Сотрудники не найдены</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <mat-paginator
+      aria-label="Страницы сотрудников"
+      [pageIndex]="query$$().page - 1"
+      [length]="page.items"
+      [pageSize]="query$$().size"
+      [pageSizeOptions]="[5, 10, 20]"
+      (page)="paginate($event)"
+    />
+  }
+</section>

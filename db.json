@@ -1,0 +1,164 @@
+{
+  "users": [
+    {
+      "id": "u0",
+      "username": "hr",
+      "role": "hr",
+      "employeeId": "1001",
+      "password": "0c7fad335afcec3d62c67739b3872bd850930b4fdf6db06b76941eeb6776ea32"
+    },
+    {
+      "id": "u1",
+      "username": "employee",
+      "role": "employee",
+      "employeeId": "1002",
+      "password": "148f7b7f2498e51ae33427fcb0e746143b6115c60956e67ec8e12346d4830006"
+    }
+  ],
+  "employees": [
+    {
+      "id": "e0",
+      "employeeId": "1001",
+      "fullName": "Иван Петрович Крылов",
+      "position": "HR-менеджер",
+      "salary": 90000,
+      "phone": "+7 900 000 00 00",
+      "status": "active"
+    },
+    {
+      "id": "e1",
+      "employeeId": "1002",
+      "fullName": "Анна Олеговна Белова",
+      "position": "Инженер",
+      "salary": 93800,
+      "phone": "+7 900 000 00 01",
+      "status": "active"
+    },
+    {
+      "id": "e2",
+      "employeeId": "1003",
+      "fullName": "Тимур Игоревич Волков",
+      "position": "Дизайнер",
+      "salary": 97600,
+      "phone": "+7 900 000 00 02",
+      "status": "vacation"
+    },
+    {
+      "id": "e3",
+      "employeeId": "1004",
+      "fullName": "Мария Андреевна Смирнова",
+      "position": "Аналитик",
+      "salary": 101400,
+      "phone": "+7 900 000 00 03",
+      "status": "active"
+    },
+    {
+      "id": "e4",
+      "employeeId": "1005",
+      "fullName": "Антон Павлович Власов",
+      "position": "Разработчик",
+      "salary": 105200,
+      "phone": "+7 900 000 00 04",
+      "status": "fired"
+    },
+    {
+      "id": "e5",
+      "employeeId": "1006",
+      "fullName": "Вера Ильинична Орлова",
+      "position": "HR-менеджер",
+      "salary": 109000,
+      "phone": "+7 900 000 00 05",
+      "status": "active"
+    },
+    {
+      "id": "e6",
+      "employeeId": "1007",
+      "fullName": "Олег Сергеевич Белов",
+      "position": "Инженер",
+      "salary": 112800,
+      "phone": "+7 900 000 00 06",
+      "status": "active"
+    },
+    {
+      "id": "e7",
+      "employeeId": "1008",
+      "fullName": "Нина Львовна Громова",
+      "position": "Дизайнер",
+      "salary": 116600,
+      "phone": "+7 900 000 00 07",
+      "status": "vacation"
+    },
+    {
+      "id": "e8",
+      "employeeId": "1009",
+      "fullName": "Игорь Олегович Рябов",
+      "position": "Аналитик",
+      "salary": 120400,
+      "phone": "+7 900 000 00 08",
+      "status": "active"
+    },
+    {
+      "id": "e9",
+      "employeeId": "1010",
+      "fullName": "Елена Игоревна Соколова",
+      "position": "Разработчик",
+      "salary": 124200,
+      "phone": "+7 900 000 00 09",
+      "status": "fired"
+    },
+    {
+      "id": "e10",
+      "employeeId": "1011",
+      "fullName": "Никита Маркович Лосев",
+      "position": "HR-менеджер",
+      "salary": 128000,
+      "phone": "+7 900 000 00 10",
+      "status": "active"
+    },
+    {
+      "id": "e11",
+      "employeeId": "1012",
+      "fullName": "Софья Романовна Акимова",
+      "position": "Инженер",
+      "salary": 131800,
+      "phone": "+7 900 000 00 11",
+      "status": "active"
+    },
+    {
+      "id": "e12",
+      "employeeId": "1013",
+      "fullName": "Кирилл Ильич Котов",
+      "position": "Дизайнер",
+      "salary": 135600,
+      "phone": "+7 900 000 00 12",
+      "status": "vacation"
+    },
+    {
+      "id": "e13",
+      "employeeId": "1014",
+      "fullName": "Юлия Алексеевна Грачева",
+      "position": "Аналитик",
+      "salary": 139400,
+      "phone": "+7 900 000 00 13",
+      "status": "active"
+    },
+    {
+      "id": "e14",
+      "employeeId": "1015",
+      "fullName": "Илья Викторович Иванов",
+      "position": "Разработчик",
+      "salary": 143200,
+      "phone": "+7 900 000 00 14",
+      "status": "fired"
+    },
+    {
+      "id": "e15",
+      "employeeId": "1016",
+      "fullName": "Анна Денисовна Титова",
+      "position": "HR-менеджер",
+      "salary": 147000,
+      "phone": "+7 900 000 00 15",
+      "status": "active"
+    }
+  ]
+}

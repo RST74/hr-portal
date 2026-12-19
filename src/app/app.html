@@ -1,0 +1,40 @@
+<h1>{{ title }}</h1>
+
+<div role="group" aria-label="Роль для просмотра">
+  <button type="button" [attr.aria-pressed]="role() === 'employee'" (click)="role.set('employee')">
+    Сотрудник
+  </button>
+  <button type="button" [attr.aria-pressed]="role() === 'hr'" (click)="role.set('hr')">HR</button>
+</div>
+
+<table>
+  <caption>
+    Сотрудники
+  </caption>
+  <thead>
+    <tr>
+      <th scope="col">Табельный номер</th>
+      <th scope="col">ФИО</th>
+      <th scope="col">Должность</th>
+      <th scope="col">Зарплата</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (person of employees; track person.employeeId) {
+      <tr>
+        <td>{{ person.employeeId }}</td>
+        <td>{{ person.fullName }}</td>
+        <td>{{ person.position }}</td>
+        <td>
+          @if (canViewSalary(person)) {
+            {{ person.salary }}
+          } @else {
+            ***
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<router-outlet />

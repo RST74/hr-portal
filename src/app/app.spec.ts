@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { EmployeesApi } from './employees-api';
 import { employees } from '../../db.json';
@@ -61,4 +61,42 @@ it('повторяет запрос после ошибки и показыва�
   await fixture.whenStable();
   expect(attempts).toBe(2);
   expect(page.textContent).toContain('Сотрудников пока нет');
+});
+
+it('фильтрует загруженный список по должности и ФИО и сохраняет поиск при смене роли', async () => {
+  const getEmployees = vi.fn(() => of(employees));
+  TestBed.configureTestingModule({
+    imports: [App],
+    providers: [provideRouter([]), { provide: EmployeesApi, useValue: { getEmployees } }],
+  });
+  const fixture = TestBed.createComponent(App);
+  await fixture.whenStable();
+  const page: HTMLElement = fixture.nativeElement;
+  const input = page.querySelector<HTMLInputElement>('input[type="search"]')!;
+  const ids = () =>
+    Array.from(page.querySelectorAll('tbody tr td:first-child'), (cell) => cell.textContent.trim());
+  async function search(value: string) {
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  await search('  ИНЖЕНЕР  ');
+  expect(ids()).toEqual(['1002']);
+  await search('крыл');
+  expect(ids()).toEqual(['1001']);
+  expect(page.querySelector('tbody')?.textContent).toContain('***');
+  const hr = Array.from(page.querySelectorAll('button')).find(
+    (button) => button.textContent.trim() === 'HR',
+  )!;
+  hr.click();
+  await fixture.whenStable();
+  expect(input.value).toBe('крыл');
+  expect(ids()).toEqual(['1001']);
+  expect(page.querySelector('tbody')?.textContent).toContain('90000');
+  await search('Несуществующая фамилия');
+  expect(page.querySelector('tbody')?.textContent).toContain('Никого не нашли');
+  await search('');
+  expect(ids()).toEqual(['1001', '1002', '1003']);
+  expect(getEmployees).toHaveBeenCalledTimes(1);
 });

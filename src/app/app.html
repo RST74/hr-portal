@@ -15,6 +15,14 @@
 } @else if (!employees.value().length) {
   <p>Сотрудников пока нет</p>
 } @else {
+  <label for="employee-search">Поиск сотрудников</label>
+  <input
+    id="employee-search"
+    type="search"
+    #search
+    [value]="query()"
+    (input)="query.set(search.value)"
+  />
   <table>
     <caption>
       Сотрудники
@@ -28,7 +36,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (person of employees.value(); track person.employeeId) {
+      @for (person of filteredEmployees(); track person.employeeId) {
         <tr>
           <td>{{ person.employeeId }}</td>
           <td>{{ person.fullName }}</td>
@@ -40,6 +48,10 @@
               ***
             }
           </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">Никого не нашли</td>
         </tr>
       }
     </tbody>

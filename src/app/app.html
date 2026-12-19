@@ -7,34 +7,43 @@
   <button type="button" [attr.aria-pressed]="role() === 'hr'" (click)="role.set('hr')">HR</button>
 </div>
 
-<table>
-  <caption>
-    Сотрудники
-  </caption>
-  <thead>
-    <tr>
-      <th scope="col">Табельный номер</th>
-      <th scope="col">ФИО</th>
-      <th scope="col">Должность</th>
-      <th scope="col">Зарплата</th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (person of employees; track person.employeeId) {
+@if (employees.isLoading()) {
+  <p role="status">Загрузка…</p>
+} @else if (employees.error()) {
+  <p role="alert">Не удалось загрузить сотрудников.</p>
+  <button type="button" (click)="employees.reload()">Повторить</button>
+} @else if (!employees.value().length) {
+  <p>Сотрудников пока нет</p>
+} @else {
+  <table>
+    <caption>
+      Сотрудники
+    </caption>
+    <thead>
       <tr>
-        <td>{{ person.employeeId }}</td>
-        <td>{{ person.fullName }}</td>
-        <td>{{ person.position }}</td>
-        <td>
-          @if (canViewSalary(person)) {
-            {{ person.salary }}
-          } @else {
-            ***
-          }
-        </td>
+        <th scope="col">Табельный номер</th>
+        <th scope="col">ФИО</th>
+        <th scope="col">Должность</th>
+        <th scope="col">Зарплата</th>
       </tr>
-    }
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      @for (person of employees.value(); track person.employeeId) {
+        <tr>
+          <td>{{ person.employeeId }}</td>
+          <td>{{ person.fullName }}</td>
+          <td>{{ person.position }}</td>
+          <td>
+            @if (canViewSalary(person)) {
+              {{ person.salary }}
+            } @else {
+              ***
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
 
 <router-outlet />

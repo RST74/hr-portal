@@ -1,4 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { EmployeesApi } from './employees-api';
 import { RouterOutlet } from '@angular/router';
 import type { Employee, Role } from './models';
 
@@ -11,16 +13,8 @@ export class App {
   readonly title = 'HR-портал';
   readonly currentEmployeeId = '1002';
   readonly role = signal<Role>('employee');
-  readonly employees: Employee[] = [
-    {
-      employeeId: '1001',
-      fullName: 'Иван Петрович Крылов',
-      position: 'HR-менеджер',
-      salary: 90000,
-    },
-    { employeeId: '1002', fullName: 'Анна Олеговна Белова', position: 'Инженер', salary: 93800 },
-    { employeeId: '1003', fullName: 'Тимур Игоревич Волков', position: 'Дизайнер', salary: 97600 },
-  ];
+  private readonly api = inject(EmployeesApi);
+  readonly employees = rxResource({ stream: () => this.api.getEmployees(), defaultValue: [] });
 
   canViewSalary(person: Employee): boolean {
     return this.role() === 'hr' || person.employeeId === this.currentEmployeeId;

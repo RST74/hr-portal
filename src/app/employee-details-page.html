@@ -1,0 +1,17 @@
+<a routerLink="/employees">К списку</a>
+@if (employee.isLoading()) {
+  <p role="status">Загрузка…</p>
+} @else if (employee.error()) {
+  <p role="alert">Не удалось загрузить сотрудника.</p>
+  <button type="button" (click)="employee.reload()">Повторить</button>
+} @else if (employee.value(); as person) {
+  <h2>{{ person.fullName }}</h2>
+  <dl>
+    <dt>Табельный номер</dt>
+    <dd>{{ person.employeeId }}</dd>
+    <dt>Должность</dt>
+    <dd>{{ person.position }}</dd>
+  </dl>
+} @else {
+  <p>Сотрудник не найден</p>
+}

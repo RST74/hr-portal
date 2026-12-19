@@ -37,7 +37,9 @@
       @for (person of filteredEmployees(); track person.employeeId) {
         <tr>
           <td>{{ person.employeeId }}</td>
-          <td>{{ person.fullName }}</td>
+          <td>
+            <a [routerLink]="['/employees', person.employeeId]">{{ person.fullName }}</a>
+          </td>
           <td>{{ person.position }}</td>
           <td>
             @if (canViewSalary(person)) {

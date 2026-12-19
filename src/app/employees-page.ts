@@ -1,10 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { EmployeesApi } from './employees-api';
 import type { Employee, Role } from './models';
 
 @Component({
   selector: 'app-employees-page',
+  imports: [RouterLink],
   templateUrl: './employees-page.html',
 })
 export class EmployeesPage {

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { expect, it, vi } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { EmployeesApi } from './employees-api';
@@ -8,7 +9,10 @@ import { EmployeesPage } from './employees-page';
 it('показывает оклады с учётом выбранной роли', async () => {
   TestBed.configureTestingModule({
     imports: [EmployeesPage],
-    providers: [{ provide: EmployeesApi, useValue: { getEmployees: () => of(employees) } }],
+    providers: [
+      provideRouter([]),
+      { provide: EmployeesApi, useValue: { getEmployees: () => of(employees) } },
+    ],
   });
   const fixture = TestBed.createComponent(EmployeesPage);
   await fixture.whenStable();
@@ -45,7 +49,7 @@ it('повторяет запрос после ошибки и показыва�
   };
   TestBed.configureTestingModule({
     imports: [EmployeesPage],
-    providers: [{ provide: EmployeesApi, useValue: api }],
+    providers: [provideRouter([]), { provide: EmployeesApi, useValue: api }],
   });
   const fixture = TestBed.createComponent(EmployeesPage);
   await fixture.whenStable();
@@ -63,7 +67,7 @@ it('фильтрует загруженный список по должност
   const getEmployees = vi.fn(() => of(employees));
   TestBed.configureTestingModule({
     imports: [EmployeesPage],
-    providers: [{ provide: EmployeesApi, useValue: { getEmployees } }],
+    providers: [provideRouter([]), { provide: EmployeesApi, useValue: { getEmployees } }],
   });
   const fixture = TestBed.createComponent(EmployeesPage);
   await fixture.whenStable();

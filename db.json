@@ -159,6 +159,96 @@
       "salary": 147000,
       "phone": "+7 900 000 00 15",
       "status": "active"
+    },
+    {
+      "id": "e16",
+      "employeeId": "1017",
+      "fullName": "Андрей Игоревич Белов",
+      "position": "Инженер",
+      "salary": 85000,
+      "phone": "+7 900 000 00 16",
+      "status": "active"
+    },
+    {
+      "id": "e17",
+      "employeeId": "1018",
+      "fullName": "Ольга Сергеевна Громова",
+      "position": "Аналитик",
+      "salary": 87800,
+      "phone": "+7 900 000 00 17",
+      "status": "vacation"
+    },
+    {
+      "id": "e18",
+      "employeeId": "1019",
+      "fullName": "Лев Петрович Зуев",
+      "position": "Дизайнер",
+      "salary": 90600,
+      "phone": "+7 900 000 00 18",
+      "status": "active"
+    },
+    {
+      "id": "e19",
+      "employeeId": "1020",
+      "fullName": "Ирина Ивановна Ершова",
+      "position": "Бухгалтер",
+      "salary": 93400,
+      "phone": "+7 900 000 00 19",
+      "status": "fired"
+    },
+    {
+      "id": "e20",
+      "employeeId": "1021",
+      "fullName": "Глеб Ильич Макаров",
+      "position": "Инженер",
+      "salary": 96200,
+      "phone": "+7 900 000 00 20",
+      "status": "active"
+    },
+    {
+      "id": "e21",
+      "employeeId": "1022",
+      "fullName": "Павел Юрьевич Титов",
+      "position": "Аналитик",
+      "salary": 99000,
+      "phone": "+7 900 000 00 21",
+      "status": "vacation"
+    },
+    {
+      "id": "e22",
+      "employeeId": "1023",
+      "fullName": "Елена Олеговна Котова",
+      "position": "Дизайнер",
+      "salary": 101800,
+      "phone": "+7 900 000 00 22",
+      "status": "active"
+    },
+    {
+      "id": "e23",
+      "employeeId": "1024",
+      "fullName": "Денис Андреевич Орлов",
+      "position": "Бухгалтер",
+      "salary": 104600,
+      "phone": "+7 900 000 00 23",
+      "status": "fired"
+    },
+    {
+      "id": "e24",
+      "employeeId": "1025",
+      "fullName": "Алла Павловна Фролова",
+      "position": "Инженер",
+      "salary": 107400,
+      "phone": "+7 900 000 00 24",
+      "status": "active"
+    },
+    {
+      "id": "e25",
+      "employeeId": "1026",
+      "fullName": "Олег Львович Соболев",
+      "position": "Аналитик",
+      "salary": 110200,
+      "phone": "+7 900 000 00 25",
+      "status": "vacation"
     }
   ]
 }

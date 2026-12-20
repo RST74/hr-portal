@@ -17,7 +17,13 @@ it.each(['/employees'])('открывает список сотрудников 
     imports: [App],
     providers: [
       ...appConfig.providers,
-      { provide: EmployeesApi, useValue: { getEmployees: () => of(employees) } },
+      {
+        provide: EmployeesApi,
+        useValue: {
+          getEmployees: () =>
+            of({ data: employees.slice(0, 10), items: employees.length, pages: 3 }),
+        },
+      },
     ],
   });
   const fixture = TestBed.createComponent(App);
@@ -29,7 +35,7 @@ it.each(['/employees'])('открывает список сотрудников 
   const page: HTMLElement = fixture.nativeElement;
   expect(router.url).toBe('/employees');
   expect(page.querySelector('h1')?.textContent).toBe('HR-портал');
-  expect(page.querySelectorAll('tbody tr')).toHaveLength(employees.length);
+  expect(page.querySelectorAll('tbody tr')).toHaveLength(10);
   expect(page.querySelector('a[href="/employees/1002"]')?.textContent).toBe(employees[1].fullName);
 });
 
@@ -77,7 +83,7 @@ it.each([
   'проверяет форму, вход, просмотр карточки и выход для %s',
   async (username, password, salary) => {
     const api = {
-      getEmployees: () => of(employees),
+      getEmployees: () => of({ data: employees.slice(0, 10), items: employees.length, pages: 3 }),
       getEmployee: (id: string) => of(employees.find((person) => person.employeeId === id) ?? null),
     };
 
@@ -176,8 +182,21 @@ it('пропускает запросы сотрудников без измен
     providers: [...appConfig.providers, provideHttpClientTesting()],
   });
   const http = TestBed.inject(HttpTestingController);
-  TestBed.inject(EmployeesApi).getEmployees().subscribe();
-  http.expectOne({ method: 'GET', url: '/api/employees' }).flush(employees);
+  TestBed.inject(EmployeesApi)
+    .getEmployees({ search: 'Иван', status: 'active', sort: '-fullName', page: 2, size: 5 })
+    .subscribe();
+  const request = http.expectOne((req) => req.method === 'GET' && req.url === '/api/employees');
+  const params = request.request.params;
+  expect(params.get('_page')).toBe('2');
+  expect(params.get('_per_page')).toBe('5');
+  expect(params.get('_sort')).toBe('-fullName');
+  expect(JSON.parse(params.get('_where')!)).toEqual({
+    status: { eq: 'active' },
+    or: ['fullName', 'position', 'phone', 'employeeId'].map((key) => ({
+      [key]: { contains: 'Иван' },
+    })),
+  });
+  request.flush({ data: [], items: 0, pages: 1 });
   const employee = employees[0];
   TestBed.inject(HttpClient).post('/api/employees', employee).subscribe();
   const post = http.expectOne({ method: 'POST', url: '/api/employees' });

@@ -4,6 +4,20 @@ import { map, type Observable } from 'rxjs';
 import { environment } from '../environments/environment';
 import type { Employee } from './models';
 
+export interface EmployeeQuery {
+  search: string;
+  status: string;
+  sort: string;
+  page: number;
+  size: number;
+}
+
+export interface EmployeePage {
+  data: Employee[];
+  items: number;
+  pages: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class EmployeesApi {
   private readonly http = inject(HttpClient);
@@ -23,7 +37,29 @@ export class EmployeesApi {
     return this.http.patch<Employee>(this.url + '/' + encodeURIComponent(id), changes);
   }
 
-  getEmployees(): Observable<Employee[]> {
-    return this.http.get<Employee[]>(this.url);
+  deleteEmployee(id: string) {
+    return this.http.delete<Employee>(this.url + '/' + encodeURIComponent(id));
+  }
+
+  getEmployees(query: EmployeeQuery) {
+    const term = query.search.trim();
+    const where = {
+      ...(query.status ? { status: { eq: query.status } } : {}),
+      ...(term
+        ? {
+            or: ['fullName', 'position', 'phone', 'employeeId'].map((key) => ({
+              [key]: { contains: term },
+            })),
+          }
+        : {}),
+    };
+    return this.http.get<EmployeePage>(this.url, {
+      params: {
+        _where: JSON.stringify(where),
+        _sort: query.sort,
+        _page: query.page,
+        _per_page: query.size,
+      },
+    });
   }
 }

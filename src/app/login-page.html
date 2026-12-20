@@ -1,24 +1,29 @@
-<h2>Вход</h2>
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <label for="username">Логин</label>
-  <input id="username" formControlName="username" autocomplete="username" required />
-  @if (form.controls.username.touched && form.controls.username.invalid) {
-    <p role="alert">Введите логин</p>
-  }
-  <label for="password">Пароль</label>
-  <input
-    id="password"
-    type="password"
-    formControlName="password"
-    autocomplete="current-password"
-    required
-  />
-  @if (form.controls.password.touched && form.controls.password.invalid) {
-    <p role="alert">Введите пароль</p>
-  }
-  @if (error()) {
-    <p role="alert">{{ error() }}</p>
-  }
-  <button type="submit" [disabled]="pending()">{{ pending() ? 'Вход…' : 'Войти' }}</button>
-</form>
-<a routerLink="/register">Создать аккаунт</a>
+<mat-card class="auth" appearance="outlined">
+  <h2>Вход в портал</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Логин</mat-label>
+      <input matInput id="username" formControlName="username" autocomplete="username" required />
+      <mat-error role="alert">Введите логин</mat-error>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Пароль</mat-label>
+      <input
+        matInput
+        id="password"
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        required
+      />
+      <mat-error role="alert">Введите пароль</mat-error>
+    </mat-form-field>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <button mat-flat-button type="submit" [disabled]="pending()">
+      {{ pending() ? 'Вход…' : 'Войти' }}
+    </button>
+  </form>
+  <a routerLink="/register">Создать аккаунт</a>
+</mat-card>

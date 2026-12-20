@@ -1,8 +1,18 @@
-<h1>{{ title }}</h1>
-@if (viewer.user(); as user) {
-  @if (user.role === 'hr') {
-    <a routerLink="/admin">Управление пользователями</a>
-  }
-  <button type="button" (click)="auth.logout()">Выйти</button>
-}
-<router-outlet />
+<mat-toolbar class="topbar">
+  <div class="shell">
+    <h1>{{ title }}</h1>
+    @if (viewer.user(); as user) {
+      <nav>
+        <a routerLink="/employees" routerLinkActive="current">Сотрудники</a>
+        @if (user.role === 'hr') {
+          <a routerLink="/admin" routerLinkActive="current">Управление пользователями</a>
+        }
+      </nav>
+      <span class="role"
+        >{{ user.role === 'hr' ? 'HR' : 'Сотрудник' }} · {{ user.employeeId }}</span
+      >
+      <button mat-button type="button" (click)="auth.logout()">Выйти</button>
+    }
+  </div>
+</mat-toolbar>
+<main class="shell"><router-outlet /></main>

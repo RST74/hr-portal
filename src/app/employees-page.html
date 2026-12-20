@@ -1,95 +1,108 @@
-@if (isHr()) {
-  <button type="button" (click)="edit(null)">Добавить сотрудника</button>
-}
-<label for="employee-search">Поиск сотрудников</label>
-<input id="employee-search" type="search" #term (input)="search.next(term.value.trim())" />
-<label
-  >Статус
-  <select #status (change)="change({ status: status.value })">
-    <option value="">Все статусы</option>
-    @for (entry of statuses; track entry[0]) {
-      <option [value]="entry[0]">{{ entry[1] }}</option>
-    }
-  </select></label
->
-@if (deleteError()) {
-  <p role="alert">{{ deleteError() }}</p>
-}
-@if (employees.isLoading()) {
-  <p role="status">Загрузка…</p>
-} @else if (employees.error()) {
-  <p role="alert">Не удалось загрузить сотрудников.</p>
-  <button type="button" (click)="employees.reload()">Повторить</button>
-} @else if (employees.value(); as result) {
-  <table
-    matSort
-    matSortDisableClear
-    [matSortActive]="query().sort.replace('-', '')"
-    [matSortDirection]="query().sort.startsWith('-') ? 'desc' : 'asc'"
-    (matSortChange)="sort($event)"
-  >
-    <caption>
-      Сотрудники
-    </caption>
-    <thead>
-      <tr>
-        <th scope="col" mat-sort-header="employeeId">Табельный номер</th>
-        <th scope="col" mat-sort-header="fullName">ФИО</th>
-        <th scope="col" mat-sort-header="position">Должность</th>
-        @if (isHr()) {
-          <th scope="col" mat-sort-header="salary">Зарплата</th>
-        } @else {
-          <th scope="col">Зарплата</th>
+<div class="page-title">
+  <h2>Сотрудники</h2>
+  @if (isHr()) {
+    <button mat-flat-button type="button" (click)="edit(null)">Добавить сотрудника</button>
+  }
+</div>
+<section class="directory">
+  <div class="filters">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Поиск сотрудников</mat-label>
+      <input
+        matInput
+        id="employee-search"
+        type="search"
+        #term
+        (input)="search.next(term.value.trim())"
+      />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Статус</mat-label>
+      <mat-select [value]="query().status" (selectionChange)="change({ status: $event.value })">
+        <mat-option value="">Все статусы</mat-option>
+        @for (entry of statuses; track entry[0]) {
+          <mat-option [value]="entry[0]">{{ entry[1] }}</mat-option>
         }
-        <th scope="col">Телефон</th>
-        <th scope="col">Статус</th>
-        <th scope="col">Действия</th>
+      </mat-select>
+    </mat-form-field>
+  </div>
+  @if (employees.isLoading()) {
+    <mat-spinner diameter="32" aria-label="Загрузка сотрудников" />
+  } @else if (employees.error()) {
+    <p role="alert">Не удалось загрузить сотрудников.</p>
+    <button mat-button (click)="employees.reload()">Повторить</button>
+  } @else if (employees.value(); as result) {
+    <table
+      mat-table
+      [dataSource]="result.data"
+      aria-label="Сотрудники"
+      matSort
+      matSortDisableClear
+      [matSortActive]="query().sort.replace('-', '')"
+      [matSortDirection]="query().sort.startsWith('-') ? 'desc' : 'asc'"
+      (matSortChange)="sort($event)"
+    >
+      <ng-container matColumnDef="employeeId">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Таб. №</th>
+        <td mat-cell *matCellDef="let person" data-label="Таб. №">{{ person.employeeId }}</td>
+      </ng-container>
+      <ng-container matColumnDef="fullName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>ФИО</th>
+        <td mat-cell *matCellDef="let person">
+          <a [routerLink]="['/employees', person.employeeId]">{{ person.fullName }}</a>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="position">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Должность</th>
+        <td mat-cell *matCellDef="let person" data-label="Должность">{{ person.position }}</td>
+      </ng-container>
+      <ng-container matColumnDef="salary">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="!isHr()">Зарплата, ₽</th>
+        <td mat-cell *matCellDef="let person" data-label="Зарплата, ₽">
+          {{ viewer.canViewSalary(person) ? person.salary : '***' }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="phone">
+        <th mat-header-cell *matHeaderCellDef>Телефон</th>
+        <td mat-cell *matCellDef="let person" data-label="Телефон">{{ person.phone }}</td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Статус</th>
+        <td mat-cell *matCellDef="let person" data-label="Статус">
+          <span class="badge" [attr.data-status]="person.status">{{
+            statusLabels[person.status]
+          }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Действия</th>
+        <td mat-cell *matCellDef="let person">
+          @if (viewer.canEdit(person)) {
+            <button mat-button (click)="edit(person)">
+              {{ isHr() ? 'Изменить' : 'Изменить телефон' }}
+            </button>
+          }
+          @if (isHr()) {
+            <button mat-button class="danger" [disabled]="deleting()" (click)="remove(person)">
+              Удалить
+            </button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr *matNoDataRow>
+        <td colspan="7" class="empty">
+          {{ query().search || query().status ? 'Никого не нашли' : 'Сотрудников пока нет' }}
+        </td>
       </tr>
-    </thead>
-    <tbody>
-      @for (person of result.data; track person.id) {
-        <tr>
-          <td>{{ person.employeeId }}</td>
-          <td>
-            <a [routerLink]="['/employees', person.employeeId]">{{ person.fullName }}</a>
-          </td>
-          <td>{{ person.position }}</td>
-          <td>
-            @if (viewer.canViewSalary(person)) {
-              {{ person.salary }}
-            } @else {
-              ***
-            }
-          </td>
-          <td>{{ person.phone }}</td>
-          <td>{{ statusLabels[person.status] }}</td>
-          <td>
-            @if (viewer.canEdit(person)) {
-              <button type="button" (click)="edit(person)">
-                {{ viewer.user()?.role === 'hr' ? 'Изменить' : 'Изменить телефон' }}
-              </button>
-            }
-            @if (isHr()) {
-              <button type="button" [disabled]="deleting()" (click)="remove(person)">
-                Удалить
-              </button>
-            }
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="7">
-            {{ query().search || query().status ? 'Никого не нашли' : 'Сотрудников пока нет' }}
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
-  <mat-paginator
-    [length]="result.items"
-    [pageIndex]="query().page - 1"
-    [pageSize]="query().size"
-    [pageSizeOptions]="[5, 10, 20]"
-    (page)="paginate($event)"
-  />
-}
+    </table>
+    <mat-paginator
+      [length]="result.items"
+      [pageIndex]="query().page - 1"
+      [pageSize]="query().size"
+      [pageSizeOptions]="[5, 10, 20]"
+      (page)="paginate($event)"
+    />
+  }
+</section>

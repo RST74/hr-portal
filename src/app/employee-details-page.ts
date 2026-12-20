@@ -1,3 +1,4 @@
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { Component, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -7,7 +8,7 @@ import { ViewerSession } from './viewer-session';
 
 @Component({
   selector: 'app-employee-details-page',
-  imports: [RouterLink],
+  imports: [RouterLink, MatProgressSpinner],
   templateUrl: './employee-details-page.html',
 })
 export class EmployeeDetailsPage {

@@ -1,4 +1,355 @@
 @use '@angular/material' as mat;
-html {@include mat.theme((color:mat.$azure-palette,typography:Roboto,density:-2));color-scheme:light}
-body {margin:0;background:#f4f6fa;color:#192941;font:15px/1.5 "Segoe UI",sans-serif}
-* {box-sizing:border-box}
+
+html {
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: (
+        'Segoe UI',
+        Arial,
+        sans-serif,
+      ),
+      density: -2,
+    )
+  );
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f3f6fa;
+  color: #192941;
+  font:
+    15px/1.5 'Segoe UI',
+    sans-serif;
+}
+a {
+  color: #1854a2;
+  text-underline-offset: 3px;
+}
+.shell {
+  width: min(1360px, 94%);
+  margin: auto;
+}
+.topbar.mat-toolbar {
+  background: #122c4b;
+  color: white;
+  height: auto;
+  padding: 0;
+}
+.topbar .shell,
+nav,
+.page-title,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.topbar .shell {
+  min-height: 70px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+}
+.topbar h1 {
+  font:
+    700 21px 'Segoe UI',
+    sans-serif;
+  letter-spacing: -0.6px;
+  margin: 0 20px 0 0;
+}
+.topbar h1::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 18px;
+  background: #67d9c4;
+  border-radius: 3px;
+  margin-right: 10px;
+  vertical-align: -2px;
+}
+nav a,
+.role {
+  color: #d2dfef;
+  font:
+    500 14px 'Segoe UI',
+    sans-serif;
+  text-decoration: none;
+}
+nav a:hover,
+nav a.current {
+  color: white;
+  text-decoration: underline;
+  text-decoration-color: #67d9c4;
+  text-underline-offset: 8px;
+}
+.role {
+  margin-left: auto;
+}
+.topbar button.mat-mdc-button {
+  color: white;
+  border: 1px solid #6d849e;
+}
+main.shell {
+  padding: 32px 0 60px;
+}
+h2 {
+  font-size: 28px;
+  line-height: 1.25;
+  letter-spacing: -0.6px;
+  margin: 0 0 22px;
+}
+.page-title {
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.page-title h2 {
+  margin: 0;
+}
+.directory,
+.auth.mat-mdc-card,
+dl {
+  background: white;
+  border: 1px solid #dce3ec;
+  border-radius: 16px;
+  box-shadow: 0 5px 16px #16356108;
+}
+.directory {
+  overflow: hidden;
+}
+.filters {
+  padding: 20px;
+  gap: 14px;
+}
+.filters mat-form-field:first-child {
+  flex: 1;
+}
+.filters mat-form-field {
+  min-width: 0;
+}
+.directory table,
+.directory mat-paginator {
+  background: white;
+}
+.directory th.mat-mdc-header-cell {
+  background: #eaf0f7;
+  color: #364f6a;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.directory td,
+.directory th {
+  padding: 0 12px;
+  border-color: #e4eaf1;
+}
+.directory td {
+  height: 60px;
+}
+.directory td a {
+  text-decoration: none;
+  font-weight: 500;
+}
+.directory td a:hover {
+  text-decoration: underline;
+}
+.directory .mat-column-phone,
+.directory .mat-column-actions {
+  white-space: nowrap;
+}
+.directory .mat-column-actions {
+  width: 1%;
+}
+.badge {
+  display: inline-block;
+  background: #def6eb;
+  color: #126447;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.badge[data-status='vacation'] {
+  color: #83480b;
+  background: #ffedc9;
+}
+.badge[data-status='dismissed'] {
+  color: #8f2b40;
+  background: #fce5ea;
+}
+button.danger.mat-mdc-button,
+[role='alert'] {
+  color: #b02037;
+}
+button.danger.mat-mdc-unelevated-button {
+  background: #b02037;
+}
+.empty {
+  text-align: center;
+}
+.directory mat-spinner {
+  margin: 48px auto;
+}
+.directory p {
+  margin: 20px;
+}
+.auth.mat-mdc-card {
+  width: min(432px, 100%);
+  margin: clamp(0px, 6vh, 90px) auto 0;
+  padding: 32px;
+  text-align: center;
+}
+.auth form,
+.auth fieldset {
+  display: grid;
+  gap: 5px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  text-align: left;
+}
+.auth mat-form-field {
+  width: 100%;
+  min-width: 0;
+}
+.auth button {
+  height: 44px;
+}
+.auth a {
+  margin-top: 22px;
+}
+.auth p {
+  margin: 0 0 8px;
+}
+app-employee-details-page h2 {
+  margin-top: 24px;
+}
+dl {
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 22px;
+  gap: 18px;
+}
+dt {
+  color: #506680;
+}
+dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1150px) {
+  .directory table,
+  .directory tbody,
+  .directory thead {
+    display: block;
+  }
+  .directory tr.mat-mdc-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+    background: #eaf0f7;
+    padding: 8px;
+  }
+  .directory th.mat-mdc-header-cell {
+    display: none;
+    border: 0;
+    width: auto;
+    height: 36px;
+  }
+  .directory th.mat-sort-header:not(.mat-sort-header-disabled) {
+    display: flex;
+  }
+  .directory tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+  .directory tr.mat-mdc-row {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    border: 1px solid #dce3ec;
+    border-radius: 12px;
+    padding: 14px;
+    gap: 9px;
+  }
+  .directory td.mat-mdc-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    border: none;
+    padding: 0;
+    width: 100%;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+  .directory td[data-label]::before {
+    content: attr(data-label);
+    font-size: 13px;
+    color: #52647a;
+  }
+  .directory td.mat-column-fullName {
+    order: -1;
+    font-size: 17px;
+  }
+  .directory td.mat-column-actions {
+    margin-top: auto;
+    justify-content: flex-end;
+  }
+  .directory td.mat-column-actions:empty {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .topbar .shell {
+    gap: 10px;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 18px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    padding-bottom: 8px;
+    white-space: normal;
+  }
+  .role {
+    font-size: 12px;
+  }
+  .directory tbody {
+    grid-template-columns: 1fr;
+  }
+  main.shell {
+    padding-top: 20px;
+  }
+  .filters,
+  .page-title {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .filters {
+    padding: 14px;
+  }
+  .filters mat-form-field:first-child {
+    flex: auto;
+  }
+  .auth.mat-mdc-card {
+    margin-top: 0;
+    padding: 22px;
+  }
+  h2 {
+    font-size: 24px;
+  }
+  dl {
+    padding: 14px;
+    gap: 12px;
+  }
+}

@@ -1,3 +1,4 @@
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -24,6 +25,7 @@ import { ViewerSession } from './viewer-session';
 export class EmployeeEditor {
   readonly person = inject<Employee | null>(MAT_DIALOG_DATA);
   private readonly ref = inject(MatDialogRef<EmployeeEditor, boolean>);
+  private readonly snack = inject(MatSnackBar);
   private readonly api = inject(EmployeesApi);
   private readonly viewer = inject(ViewerSession);
   private readonly fb = inject(NonNullableFormBuilder);
@@ -89,7 +91,10 @@ export class EmployeeEditor {
           if (saved) this.ref.close(true);
           else this.form.controls.employeeId.setErrors({ duplicate: true });
         },
-        error: () => this.error.set('Не удалось сохранить данные. Попробуйте ещё раз.'),
+        error: () => {
+          this.error.set('Не удалось сохранить данные. Попробуйте ещё раз.');
+          this.snack.open(this.error(), 'Закрыть', { duration: 4000 });
+        },
       });
   }
 }

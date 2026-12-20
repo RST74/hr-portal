@@ -1,3 +1,4 @@
+import { MatDialog } from '@angular/material/dialog';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -124,15 +125,18 @@ it('удаляет последнюю запись страницы только
   component.paginate({ pageIndex: 5, pageSize: 5, length: 26 });
   await fixture.whenStable();
   const person = component.employees.value()!.data[0];
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
+  const dialog = TestBed.inject(MatDialog);
   component.remove(person);
-  expect(confirm).not.toHaveBeenCalled();
+  expect(dialog.openDialogs).toHaveLength(0);
   viewer.setUser({ role: 'hr', employeeId: '1001' });
   component.remove(person);
+  dialog.openDialogs[0].close(false);
+  await fixture.whenStable();
   expect(deleteEmployee).not.toHaveBeenCalled();
   component.remove(person);
   await fixture.whenStable();
-  expect(deleteEmployee).toHaveBeenCalledWith(person.id);
+  dialog.openDialogs[0].close(true);
+  await vi.waitFor(() => expect(deleteEmployee).toHaveBeenCalledWith(person.id));
+  await fixture.whenStable();
   expect(getEmployees).toHaveBeenLastCalledWith(expect.objectContaining({ page: 5, size: 5 }));
-  confirm.mockRestore();
 });

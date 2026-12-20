@@ -27,14 +27,14 @@ export class AuthService {
         ).join('');
         const account = accounts.find((row) => row.username === username && row.password === hash);
         if (!account) return false;
-        this.viewer.user.set({ employeeId: account.employeeId, role: account.role });
+        this.viewer.setUser({ employeeId: account.employeeId, role: account.role });
         return true;
       }),
     );
   }
 
   logout() {
-    this.viewer.user.set(null);
+    this.viewer.setUser(null);
     return this.router.navigateByUrl('/login');
   }
 }

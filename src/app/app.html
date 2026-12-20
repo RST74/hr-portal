@@ -1,5 +1,8 @@
 <h1>{{ title }}</h1>
-@if (viewer.user()) {
+@if (viewer.user(); as user) {
+  @if (user.role === 'hr') {
+    <a routerLink="/admin">Управление пользователями</a>
+  }
   <button type="button" (click)="auth.logout()">Выйти</button>
 }
 <router-outlet />

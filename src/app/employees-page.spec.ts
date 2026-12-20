@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { EmployeesApi } from './employees-api';
 import { employees } from '../../db.json';
 import { ViewerSession } from './viewer-session';
 import { EmployeesPage } from './employees-page';
+
+afterEach(() => localStorage.removeItem('hr-portal.viewer'));
 
 it('показывает оклады с учётом выбранной роли', async () => {
   TestBed.configureTestingModule({
@@ -29,18 +31,18 @@ it('показывает оклады с учётом выбранной рол�
     ['1003', '***'],
   ];
   const viewer = TestBed.inject(ViewerSession);
-  viewer.user.set({ role: 'employee', employeeId: '1002' });
+  viewer.setUser({ role: 'employee', employeeId: '1002' });
   await fixture.whenStable();
 
   expect(salaries()).toEqual(employeeView);
-  viewer.user.set({ role: 'hr', employeeId: '1001' });
+  viewer.setUser({ role: 'hr', employeeId: '1001' });
   await fixture.whenStable();
   expect(salaries()).toEqual([
     ['1001', '90000'],
     ['1002', '93800'],
     ['1003', '97600'],
   ]);
-  viewer.user.set({ role: 'employee', employeeId: '1002' });
+  viewer.setUser({ role: 'employee', employeeId: '1002' });
   await fixture.whenStable();
   expect(salaries()).toEqual(employeeView);
 });
@@ -89,7 +91,7 @@ it('фильтрует загруженный список по должност
   await search('крыл');
   expect(ids()).toEqual(['1001']);
   expect(page.querySelector('tbody')?.textContent).toContain('***');
-  TestBed.inject(ViewerSession).user.set({ role: 'hr', employeeId: '1001' });
+  TestBed.inject(ViewerSession).setUser({ role: 'hr', employeeId: '1001' });
   await fixture.whenStable();
   expect(input.value).toBe('крыл');
   expect(ids()).toEqual(['1001']);

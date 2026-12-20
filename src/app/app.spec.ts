@@ -3,11 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { ViewerSession } from './viewer-session';
 import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { employees, users } from '../../db.json';
 import { App } from './app';
 import { appConfig } from './app.config';
 import { EmployeesApi } from './employees-api';
+
+afterEach(() => localStorage.removeItem('hr-portal.viewer'));
 
 it.each(['/employees'])('открывает список сотрудников по адресу %s', async (url) => {
   TestBed.configureTestingModule({
@@ -20,6 +22,7 @@ it.each(['/employees'])('открывает список сотрудников 
   const fixture = TestBed.createComponent(App);
   fixture.detectChanges();
   const router = TestBed.inject(Router);
+  TestBed.inject(ViewerSession).setUser({ role: 'employee', employeeId: '1002' });
   await router.navigateByUrl(url);
   await fixture.whenStable();
   const page: HTMLElement = fixture.nativeElement;
@@ -49,7 +52,7 @@ it('открывает карточку по прямой ссылке, повт
   const fixture = TestBed.createComponent(App);
   fixture.detectChanges();
   const router = TestBed.inject(Router);
-  TestBed.inject(ViewerSession).user.set({ role: 'employee', employeeId: '1002' });
+  TestBed.inject(ViewerSession).setUser({ role: 'employee', employeeId: '1002' });
   await router.navigateByUrl('/employees/1002');
   await fixture.whenStable();
   const page: HTMLElement = fixture.nativeElement;
@@ -119,9 +122,38 @@ it.each([
     page.querySelector<HTMLAnchorElement>('a[href="/employees"]')!.click();
     await fixture.whenStable();
     expect(page.querySelector('tbody tr td:last-child')?.textContent.trim()).toBe(salary);
+    const stored = JSON.parse(localStorage.getItem('hr-portal.viewer')!);
+    expect(stored).toEqual({ role: username, employeeId: username === 'hr' ? '1001' : '1002' });
+    expect(new ViewerSession().user()).toEqual(stored);
+    expect(!!page.querySelector('a[href="/admin"]')).toBe(username === 'hr');
+    await router.navigateByUrl('/admin');
+    await fixture.whenStable();
+    expect(router.url).toBe(username === 'hr' ? '/admin' : '/employees');
+    if (username === 'hr')
+      expect(page.querySelector('h2')?.textContent).toBe('Управление пользователями');
     page.querySelector('button')!.click();
     await fixture.whenStable();
     expect(router.url).toBe('/login');
     expect(TestBed.inject(ViewerSession).user()).toBeNull();
+    expect(localStorage.getItem('hr-portal.viewer')).toBeNull();
+    await router.navigateByUrl('/employees');
+    expect(router.url).toBe('/login');
   },
 );
+
+it.each(['/employees', '/employees/1001', '/admin'])(
+  'перенаправляет гостя с %s на вход',
+  async (url) => {
+    TestBed.configureTestingModule({ providers: appConfig.providers });
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl(url);
+    expect(router.url).toBe('/login');
+  },
+);
+
+it('игнорирует повреждённую сессию', () => {
+  localStorage.setItem('hr-portal.viewer', '{');
+  expect(new ViewerSession().user()).toBeNull();
+  localStorage.setItem('hr-portal.viewer', '{"role":"hr"}');
+  expect(new ViewerSession().user()).toBeNull();
+});

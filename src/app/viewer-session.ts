@@ -6,9 +6,36 @@ export interface Viewer {
   role: Role;
 }
 
+const sessionKey = 'hr-portal.viewer';
+
+function restoreViewer(): Viewer | null {
+  try {
+    const saved = localStorage.getItem(sessionKey);
+    if (!saved) return null;
+    const viewer = JSON.parse(saved);
+    if (typeof viewer?.employeeId !== 'string' || !viewer.employeeId.trim()) return null;
+    if (viewer.role !== 'employee' && viewer.role !== 'hr') return null;
+    return { employeeId: viewer.employeeId, role: viewer.role };
+  } catch {
+    return null;
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class ViewerSession {
-  readonly user = signal<Viewer | null>(null);
+  private readonly current = signal<Viewer | null>(restoreViewer());
+  readonly user = this.current.asReadonly();
+
+  setUser(viewer: Viewer | null) {
+    const user = viewer && { employeeId: viewer.employeeId, role: viewer.role };
+    this.current.set(user);
+    try {
+      if (user) localStorage.setItem(sessionKey, JSON.stringify(user));
+      else localStorage.removeItem(sessionKey);
+    } catch {
+      // Если браузер блокирует хранилище, сессия живёт до обновления страницы.
+    }
+  }
 
   canViewSalary(person: Employee): boolean {
     const user = this.user();

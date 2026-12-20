@@ -1,0 +1,32 @@
+<mat-card class="auth" appearance="outlined">
+  <h2>Вход в портал</h2>
+  <form novalidate (submit)="$event.preventDefault(); submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Логин</mat-label>
+      <input matInput id="username" [formField]="fields.username" autocomplete="username" />
+    </mat-form-field>
+    @if (fields().touched() && fields.username().invalid()) {
+      <p role="alert">Введите логин</p>
+    }
+    <mat-form-field appearance="outline">
+      <mat-label>Пароль</mat-label>
+      <input
+        matInput
+        id="password"
+        type="password"
+        [formField]="fields.password"
+        autocomplete="current-password"
+      />
+    </mat-form-field>
+    @if (fields().touched() && fields.password().invalid()) {
+      <p role="alert">Введите пароль</p>
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <button mat-flat-button type="submit" [disabled]="pending()">
+      {{ pending() ? 'Вход…' : 'Войти' }}
+    </button>
+  </form>
+  <a routerLink="/register">Создать аккаунт</a>
+</mat-card>

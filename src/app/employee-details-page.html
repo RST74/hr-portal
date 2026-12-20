@@ -1,0 +1,23 @@
+<a routerLink="/employees">К списку</a>
+@if (employee.isLoading()) {
+  <mat-spinner diameter="32" aria-label="Загрузка сотрудника" />
+} @else if (employee.error()) {
+  <p role="alert">Не удалось загрузить сотрудника.</p>
+  <button type="button" (click)="employee.reload()">Повторить</button>
+} @else if (employee.value(); as person) {
+  <h2>{{ person.fullName }}</h2>
+  <dl>
+    <dt>Табельный номер</dt>
+    <dd>{{ person.employeeId }}</dd>
+    <dt>Должность</dt>
+    <dd>{{ person.position }}</dd>
+    <dt>Зарплата</dt>
+    <dd>{{ viewer.canViewSalary(person) ? person.salary : '***' }}</dd>
+    <dt>Телефон</dt>
+    <dd>{{ person.phone }}</dd>
+    <dt>Статус</dt>
+    <dd>{{ statusLabels[person.status] }}</dd>
+  </dl>
+} @else {
+  <p>Сотрудник не найден</p>
+}

@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { form, FormField, required, pattern } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -13,7 +13,7 @@ import { MatInputModule } from '@angular/material/input';
 @Component({
   selector: 'app-login-page',
   imports: [
-    ReactiveFormsModule,
+    FormField,
     RouterLink,
     MatButtonModule,
     MatCardModule,
@@ -28,22 +28,19 @@ export class LoginPage {
   private readonly destroyRef = inject(DestroyRef);
   readonly pending = signal(false);
   readonly error = signal('');
-  readonly form = new FormGroup({
-    username: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.pattern(/\S/)],
-    }),
-    password: new FormControl('', { nonNullable: true, validators: Validators.required }),
+  readonly credentials = signal({ username: '', password: '' });
+  readonly fields = form(this.credentials, (f) => {
+    required(f.username);
+    pattern(f.username, /\S/);
+    required(f.password);
   });
 
   submit() {
     if (this.pending()) return;
     this.error.set('');
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    const { username, password } = this.form.getRawValue();
+    this.fields().markAsTouched();
+    if (this.fields().invalid()) return;
+    const { username, password } = this.credentials();
     this.pending.set(true);
     this.auth
       .login(username.trim(), password)

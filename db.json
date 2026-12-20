@@ -59,7 +59,7 @@
       "position": "Разработчик",
       "salary": 105200,
       "phone": "+7 900 000 00 04",
-      "status": "dismissed"
+      "status": "fired"
     },
     {
       "id": "e5",
@@ -104,7 +104,7 @@
       "position": "Разработчик",
       "salary": 124200,
       "phone": "+7 900 000 00 09",
-      "status": "dismissed"
+      "status": "fired"
     },
     {
       "id": "e10",
@@ -149,7 +149,7 @@
       "position": "Разработчик",
       "salary": 143200,
       "phone": "+7 900 000 00 14",
-      "status": "dismissed"
+      "status": "fired"
     },
     {
       "id": "e15",
@@ -194,7 +194,7 @@
       "position": "Бухгалтер",
       "salary": 93400,
       "phone": "+7 900 000 00 19",
-      "status": "dismissed"
+      "status": "fired"
     },
     {
       "id": "e20",
@@ -230,7 +230,7 @@
       "position": "Бухгалтер",
       "salary": 104600,
       "phone": "+7 900 000 00 23",
-      "status": "dismissed"
+      "status": "fired"
     },
     {
       "id": "e24",

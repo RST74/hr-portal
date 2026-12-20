@@ -1,23 +1,26 @@
 <mat-card class="auth" appearance="outlined">
   <h2>Вход в портал</h2>
-  <form [formGroup]="form" (ngSubmit)="submit()">
+  <form novalidate (submit)="$event.preventDefault(); submit()">
     <mat-form-field appearance="outline">
       <mat-label>Логин</mat-label>
-      <input matInput id="username" formControlName="username" autocomplete="username" required />
-      <mat-error role="alert">Введите логин</mat-error>
+      <input matInput id="username" [formField]="fields.username" autocomplete="username" />
     </mat-form-field>
+    @if (fields().touched() && fields.username().invalid()) {
+      <p role="alert">Введите логин</p>
+    }
     <mat-form-field appearance="outline">
       <mat-label>Пароль</mat-label>
       <input
         matInput
         id="password"
         type="password"
-        formControlName="password"
+        [formField]="fields.password"
         autocomplete="current-password"
-        required
       />
-      <mat-error role="alert">Введите пароль</mat-error>
     </mat-form-field>
+    @if (fields().touched() && fields.password().invalid()) {
+      <p role="alert">Введите пароль</p>
+    }
     @if (error()) {
       <p role="alert">{{ error() }}</p>
     }

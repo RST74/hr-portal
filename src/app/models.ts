@@ -1,6 +1,6 @@
 export type Role = 'employee' | 'hr';
 
-export const statusLabels = { active: 'Работает', vacation: 'В отпуске', dismissed: 'Уволен' };
+export const statusLabels = { active: 'Работает', vacation: 'В отпуске', fired: 'Уволен' };
 
 export interface Employee {
   id: string;

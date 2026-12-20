@@ -142,14 +142,30 @@ it.each([
     await fixture.whenStable();
     expect(page.querySelector('tbody tr td:nth-child(4)')?.textContent.trim()).toBe(salary);
     const stored = JSON.parse(localStorage.getItem('hr-portal.viewer')!);
-    expect(stored).toEqual({ role: username, employeeId: username === 'hr' ? '1001' : '1002' });
-    expect(new ViewerSession().user()).toEqual(stored);
+    expect(stored).toEqual({
+      token: expect.any(String),
+      user: { username, role: username, employeeId: username === 'hr' ? '1001' : '1002' },
+    });
+    expect(new ViewerSession().user()).toEqual(stored.user);
     expect(!!page.querySelector('a[href="/admin"]')).toBe(username === 'hr');
+    for (const path of ['/login', '/register']) {
+      await router.navigateByUrl(path);
+      expect(router.url).toBe('/employees');
+    }
     await router.navigateByUrl('/admin');
+    fixture.detectChanges();
+    if (username === 'hr') {
+      const request = await vi.waitFor(() => http.expectOne('/api/users'));
+      request.flush(users);
+    }
     await fixture.whenStable();
     expect(router.url).toBe(username === 'hr' ? '/admin' : '/employees');
     if (username === 'hr')
       expect(page.querySelector('h2')?.textContent).toBe('Управление пользователями');
+    if (username === 'hr') {
+      expect(page.querySelectorAll('tbody tr')).toHaveLength(users.length);
+      expect(page.querySelector('tbody')?.textContent).not.toContain(users[0].password);
+    }
     page.querySelector('button')!.click();
     await fixture.whenStable();
     expect(router.url).toBe('/login');

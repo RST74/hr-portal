@@ -174,7 +174,7 @@ dl {
   color: #83480b;
   background: #ffedc9;
 }
-.badge[data-status='dismissed'] {
+.badge[data-status='fired'] {
   color: #8f2b40;
   background: #fce5ea;
 }
@@ -352,4 +352,11 @@ dd {
     padding: 14px;
     gap: 12px;
   }
+}
+
+.auth mat-button-toggle {
+  flex: 1;
+}
+.auth mat-button-toggle-group {
+  margin-bottom: 14px;
 }

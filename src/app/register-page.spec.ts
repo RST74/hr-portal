@@ -21,10 +21,10 @@ it('проверяет поля и занятый логин, затем соз�
   const fixture = TestBed.createComponent(RegisterPage);
   await fixture.whenStable();
   const page: HTMLElement = fixture.nativeElement;
-  const submit = page.querySelector('button')!;
+  const submit = page.querySelector<HTMLButtonElement>('button[type=submit]')!;
   submit.click();
   await fixture.whenStable();
-  expect(page.textContent).toContain('Введите логин');
+  expect(submit.disabled).toBe(true);
   const [username, password, confirmation, employeeId] = page.querySelectorAll('input');
   function fill(input: HTMLInputElement, value: string) {
     input.value = value;
@@ -32,6 +32,7 @@ it('проверяет поля и занятый логин, затем соз�
   }
   fill(username, 'hr');
   fill(password, 'short');
+  password.dispatchEvent(new Event('blur'));
   fill(confirmation, 'another');
   fill(employeeId, '1003');
   await fixture.whenStable();
@@ -40,21 +41,21 @@ it('проверяет поля и занятый логин, затем соз�
   expect(page.textContent).toContain('минимум 6');
   expect(page.textContent).toContain('Пароли не совпадают');
   const http = TestBed.inject(HttpTestingController);
-  http.verify();
+  expect(submit.disabled).toBe(true);
   fill(password, 'another');
-  await fixture.whenStable();
-  submit.click();
-  http.expectOne((req) => req.method === 'GET' && req.url === '/api/users').flush(accounts);
+  const lookupName = () =>
+    vi.waitFor(() => http.expectOne((req) => req.method === 'GET' && req.url === '/api/users'));
+  (await lookupName()).flush(accounts);
   await vi.waitFor(() => expect(page.textContent).toContain('логин уже занят'));
-  http.verify();
+  expect(submit.disabled).toBe(true);
   fill(username, '  newuser  ');
-  const role = page.querySelector('select')!;
-  role.selectedIndex = 1;
-  role.dispatchEvent(new Event('input'));
-  role.dispatchEvent(new Event('change'));
+  page.querySelector<HTMLButtonElement>('mat-button-toggle[value="hr"] button')!.click();
   await fixture.whenStable();
+  expect(submit.disabled).toBe(true);
+  (await lookupName()).flush([]);
+  await vi.waitFor(() => expect(submit.disabled).toBe(false));
   submit.click();
-  http.expectOne((req) => req.method === 'GET' && req.url === '/api/users').flush([]);
+  (await lookupName()).flush([]);
   const post = await vi.waitFor(() => http.expectOne({ method: 'POST', url: '/api/users' }));
   expect(post.request.body).toEqual({
     username: 'newuser',
@@ -70,6 +71,10 @@ it('проверяет поля и занятый логин, затем соз�
   );
   lookup.flush([post.request.body]);
   expect(await login).toBe(true);
-  expect(TestBed.inject(ViewerSession).user()).toEqual({ employeeId: '1003', role: 'hr' });
+  expect(TestBed.inject(ViewerSession).user()).toEqual({
+    username: 'newuser',
+    employeeId: '1003',
+    role: 'hr',
+  });
   http.verify();
 });

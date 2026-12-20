@@ -7,3 +7,6 @@ export const authGuard: CanActivateFn = () =>
 
 export const hrGuard: CanActivateFn = () =>
   inject(ViewerSession).user()?.role === 'hr' || inject(Router).parseUrl('/employees');
+
+export const guestGuard: CanActivateFn = () =>
+  !inject(ViewerSession).user() || inject(Router).parseUrl('/employees');

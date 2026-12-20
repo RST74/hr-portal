@@ -8,7 +8,7 @@ import { inject } from '@angular/core';
 import { map } from 'rxjs';
 
 import { findAccounts, loginUrl, type Account } from './auth-api';
-import type { Viewer } from './viewer-session';
+import type { Session } from './viewer-session';
 
 export const mockLoginInterceptor: HttpInterceptorFn = (request, next) => {
   if (request.method !== 'POST' || request.url !== loginUrl) return next(request);
@@ -23,7 +23,9 @@ export const mockLoginInterceptor: HttpInterceptorFn = (request, next) => {
       );
       if (!account) throw new HttpErrorResponse({ status: 401 });
       const { employeeId, role } = account;
-      return new HttpResponse<Viewer>({ body: { employeeId, role } });
+      return new HttpResponse<Session>({
+        body: { token: crypto.randomUUID(), user: { username, employeeId, role } },
+      });
     }),
   );
 };

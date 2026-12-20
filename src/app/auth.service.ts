@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, map, of, switchMap, throwError } from 'rxjs';
 import { findAccounts, loginUrl, usersUrl, type Account } from './auth-api';
-import { ViewerSession, type Viewer } from './viewer-session';
+import { ViewerSession, type Session } from './viewer-session';
 
 export type { Account } from './auth-api';
 
@@ -13,10 +13,16 @@ export class AuthService {
   private readonly viewer = inject(ViewerSession);
   private readonly router = inject(Router);
 
-  register({ username, password, employeeId, role }: Account) {
+  usernameTaken(username: string) {
     return findAccounts(this.http, username).pipe(
-      switchMap((accounts) => {
-        if (accounts.some((account) => account.username === username)) return of(false);
+      map((accounts) => accounts.some((account) => account.username === username)),
+    );
+  }
+
+  register({ username, password, employeeId, role }: Account) {
+    return this.usernameTaken(username).pipe(
+      switchMap((taken) => {
+        if (taken) return of(false);
         return this.http
           .post(usersUrl, { username, password, employeeId, role })
           .pipe(map(() => true));
@@ -25,9 +31,9 @@ export class AuthService {
   }
 
   login(username: string, password: string) {
-    return this.http.post<Viewer>(loginUrl, { username, password }).pipe(
-      map((viewer) => {
-        this.viewer.setUser(viewer);
+    return this.http.post<Session>(loginUrl, { username, password }).pipe(
+      map((session) => {
+        this.viewer.save(session);
         return true;
       }),
       catchError((error: HttpErrorResponse) =>
@@ -37,7 +43,7 @@ export class AuthService {
   }
 
   logout() {
-    this.viewer.setUser(null);
+    this.viewer.save(null);
     return this.router.navigateByUrl('/login');
   }
 }

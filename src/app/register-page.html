@@ -1,0 +1,31 @@
+<h2>Регистрация</h2>
+<form novalidate (submit)="$event.preventDefault(); submit()">
+  <fieldset [disabled]="pending()">
+    <label>Логин <input [formField]="fields.username" autocomplete="username" /></label>
+    <label
+      >Пароль <input type="password" [formField]="fields.password" autocomplete="new-password"
+    /></label>
+    <label
+      >Повторите пароль
+      <input type="password" [formField]="fields.confirmation" autocomplete="new-password"
+    /></label>
+    <label>Табельный номер <input [formField]="fields.employeeId" /></label>
+    <label
+      >Роль
+      <select [formField]="fields.role">
+        <option value="employee">Сотрудник</option>
+        <option value="hr">HR</option>
+      </select>
+    </label>
+    @if (fields().touched()) {
+      @for (problem of fields().errorSummary(); track $index) {
+        <p role="alert">{{ problem.message }}</p>
+      }
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <button type="submit">{{ pending() ? 'Создаём аккаунт…' : 'Зарегистрироваться' }}</button>
+  </fieldset>
+</form>
+<a routerLink="/login">Войти</a>

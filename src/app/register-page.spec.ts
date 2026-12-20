@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { appConfig } from './app.config';
 import { AuthService, type Account } from './auth.service';
@@ -14,14 +14,9 @@ it('проверяет поля и занятый логин, затем соз�
   const accounts: Account[] = [
     { username: 'hr', password: 'stored', employeeId: '1001', role: 'hr' },
   ];
-  const get = vi.fn(() => of(accounts));
-  const post = vi.fn((_url: string, account: Account) => {
-    accounts.push(account);
-    return of(account);
-  });
   TestBed.configureTestingModule({
     imports: [RegisterPage],
-    providers: [...appConfig.providers, { provide: HttpClient, useValue: { get, post } }],
+    providers: [...appConfig.providers, provideHttpClientTesting()],
   });
   const fixture = TestBed.createComponent(RegisterPage);
   await fixture.whenStable();
@@ -44,12 +39,14 @@ it('проверяет поля и занятый логин, затем соз�
   await fixture.whenStable();
   expect(page.textContent).toContain('минимум 6');
   expect(page.textContent).toContain('Пароли не совпадают');
-  expect(get).not.toHaveBeenCalled();
+  const http = TestBed.inject(HttpTestingController);
+  http.verify();
   fill(password, 'another');
   await fixture.whenStable();
   submit.click();
+  http.expectOne((req) => req.method === 'GET' && req.url === '/api/users').flush(accounts);
   await vi.waitFor(() => expect(page.textContent).toContain('логин уже занят'));
-  expect(post).not.toHaveBeenCalled();
+  http.verify();
   fill(username, '  newuser  ');
   const role = page.querySelector('select')!;
   role.selectedIndex = 1;
@@ -57,14 +54,22 @@ it('проверяет поля и занятый логин, затем соз�
   role.dispatchEvent(new Event('change'));
   await fixture.whenStable();
   submit.click();
-  await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
-  expect(post).toHaveBeenCalledTimes(1);
-  expect(post).toHaveBeenCalledWith('/api/users', {
+  http.expectOne((req) => req.method === 'GET' && req.url === '/api/users').flush([]);
+  const post = await vi.waitFor(() => http.expectOne({ method: 'POST', url: '/api/users' }));
+  expect(post.request.body).toEqual({
     username: 'newuser',
     password: expect.stringMatching(/^[a-f0-9]{64}$/),
     employeeId: '1003',
     role: 'hr',
   });
-  expect(await firstValueFrom(TestBed.inject(AuthService).login('newuser', 'another'))).toBe(true);
+  post.flush(post.request.body);
+  await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
+  const login = firstValueFrom(TestBed.inject(AuthService).login('newuser', 'another'));
+  const lookup = await vi.waitFor(() =>
+    http.expectOne((req) => req.method === 'GET' && req.url === '/api/users'),
+  );
+  lookup.flush([post.request.body]);
+  expect(await login).toBe(true);
   expect(TestBed.inject(ViewerSession).user()).toEqual({ employeeId: '1003', role: 'hr' });
+  http.verify();
 });

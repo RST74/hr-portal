@@ -1,5 +1,6 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ViewerSession } from './viewer-session';
 import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -79,13 +80,13 @@ it.each([
       getEmployees: () => of(employees),
       getEmployee: (id: string) => of(employees.find((person) => person.employeeId === id) ?? null),
     };
-    const get = vi.fn(() => of(users));
+
     TestBed.configureTestingModule({
       imports: [App],
       providers: [
         ...appConfig.providers,
         { provide: EmployeesApi, useValue: api },
-        { provide: HttpClient, useValue: { get } },
+        provideHttpClientTesting(),
       ],
     });
     const fixture = TestBed.createComponent(App);
@@ -99,7 +100,17 @@ it.each([
     submit.click();
     await fixture.whenStable();
     expect(page.querySelectorAll('[role="alert"]')).toHaveLength(2);
-    expect(get).not.toHaveBeenCalled();
+    const http = TestBed.inject(HttpTestingController);
+    http.verify();
+    async function respondToLogin() {
+      const lookup = await vi.waitFor(() =>
+        http.expectOne((req) => req.method === 'GET' && req.url === '/api/users'),
+      );
+      expect(lookup.request.params.get('_where')).toBe(
+        JSON.stringify({ username: { eq: username } }),
+      );
+      lookup.flush(users);
+    }
 
     function fill(selector: string, value: string) {
       const input = page.querySelector<HTMLInputElement>(selector)!;
@@ -109,9 +120,11 @@ it.each([
     fill('#username', username);
     fill('#password', 'wrong');
     submit.click();
+    await respondToLogin();
     await vi.waitFor(() => expect(page.textContent).toContain('Неверный логин или пароль'));
     fill('#password', password);
     submit.click();
+    await respondToLogin();
     await vi.waitFor(() => expect(router.url).toBe('/employees'));
     await fixture.whenStable();
     expect(page.querySelector('tbody tr td:last-child')?.textContent.trim()).toBe(salary);
@@ -156,4 +169,19 @@ it('игнорирует повреждённую сессию', () => {
   expect(new ViewerSession().user()).toBeNull();
   localStorage.setItem('hr-portal.viewer', '{"role":"hr"}');
   expect(new ViewerSession().user()).toBeNull();
+});
+
+it('пропускает запросы сотрудников без изменения адреса и тела', () => {
+  TestBed.configureTestingModule({
+    providers: [...appConfig.providers, provideHttpClientTesting()],
+  });
+  const http = TestBed.inject(HttpTestingController);
+  TestBed.inject(EmployeesApi).getEmployees().subscribe();
+  http.expectOne({ method: 'GET', url: '/api/employees' }).flush(employees);
+  const employee = employees[0];
+  TestBed.inject(HttpClient).post('/api/employees', employee).subscribe();
+  const post = http.expectOne({ method: 'POST', url: '/api/employees' });
+  expect(post.request.body).toBe(employee);
+  post.flush(employee);
+  http.verify();
 });

@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { EmployeesApi } from './employees-api';
 import { employees } from '../../db.json';
+import { ViewerSession } from './viewer-session';
 import { EmployeesPage } from './employees-page';
 
 it('показывает оклады с учётом выбранной роли', async () => {
@@ -27,17 +28,19 @@ it('показывает оклады с учётом выбранной рол�
     ['1002', '93800'],
     ['1003', '***'],
   ];
-  const [employee, hr] = page.querySelectorAll('button');
+  const viewer = TestBed.inject(ViewerSession);
+  viewer.user.set({ role: 'employee', employeeId: '1002' });
+  await fixture.whenStable();
 
   expect(salaries()).toEqual(employeeView);
-  hr.click();
+  viewer.user.set({ role: 'hr', employeeId: '1001' });
   await fixture.whenStable();
   expect(salaries()).toEqual([
     ['1001', '90000'],
     ['1002', '93800'],
     ['1003', '97600'],
   ]);
-  employee.click();
+  viewer.user.set({ role: 'employee', employeeId: '1002' });
   await fixture.whenStable();
   expect(salaries()).toEqual(employeeView);
 });
@@ -86,10 +89,7 @@ it('фильтрует загруженный список по должност
   await search('крыл');
   expect(ids()).toEqual(['1001']);
   expect(page.querySelector('tbody')?.textContent).toContain('***');
-  const hr = Array.from(page.querySelectorAll('button')).find(
-    (button) => button.textContent.trim() === 'HR',
-  )!;
-  hr.click();
+  TestBed.inject(ViewerSession).user.set({ role: 'hr', employeeId: '1001' });
   await fixture.whenStable();
   expect(input.value).toBe('крыл');
   expect(ids()).toEqual(['1001']);

@@ -1,20 +1,3 @@
-<div role="group" aria-label="Роль для просмотра">
-  <button
-    type="button"
-    [attr.aria-pressed]="viewer.role() === 'employee'"
-    (click)="viewer.role.set('employee')"
-  >
-    Сотрудник
-  </button>
-  <button
-    type="button"
-    [attr.aria-pressed]="viewer.role() === 'hr'"
-    (click)="viewer.role.set('hr')"
-  >
-    HR
-  </button>
-</div>
-
 @if (employees.isLoading()) {
   <p role="status">Загрузка…</p>
 } @else if (employees.error()) {

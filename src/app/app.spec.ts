@@ -1,13 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpClient } from '@angular/common/http';
+import { ViewerSession } from './viewer-session';
 import { Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { expect, it } from 'vitest';
-import { employees } from '../../db.json';
+import { expect, it, vi } from 'vitest';
+import { employees, users } from '../../db.json';
 import { App } from './app';
 import { appConfig } from './app.config';
 import { EmployeesApi } from './employees-api';
 
-it.each(['/', '/employees'])('открывает список сотрудников по адресу %s', async (url) => {
+it.each(['/employees'])('открывает список сотрудников по адресу %s', async (url) => {
   TestBed.configureTestingModule({
     imports: [App],
     providers: [
@@ -47,12 +49,13 @@ it('открывает карточку по прямой ссылке, повт
   const fixture = TestBed.createComponent(App);
   fixture.detectChanges();
   const router = TestBed.inject(Router);
+  TestBed.inject(ViewerSession).user.set({ role: 'employee', employeeId: '1002' });
   await router.navigateByUrl('/employees/1002');
   await fixture.whenStable();
   const page: HTMLElement = fixture.nativeElement;
   expect(page.querySelector('[role="alert"]')?.textContent).toContain('Не удалось');
   offline = false;
-  page.querySelector('button')!.click();
+  page.querySelector<HTMLButtonElement>('app-employee-details-page button')!.click();
   await fixture.whenStable();
   expect(page.querySelector('h2')?.textContent).toBe(employees[1].fullName);
   expect(page.querySelector('dl')?.textContent).toContain(String(employees[1].salary));
@@ -63,36 +66,62 @@ it('открывает карточку по прямой ссылке, повт
   expect(page.querySelector('h2')).toBeNull();
 });
 
-it('сохраняет роль при переходах между списком и карточкой', async () => {
-  const api = {
-    getEmployees: () => of(employees),
-    getEmployee: (id: string) => of(employees.find((person) => person.employeeId === id) ?? null),
-  };
-  TestBed.configureTestingModule({
-    imports: [App],
-    providers: [...appConfig.providers, { provide: EmployeesApi, useValue: api }],
-  });
-  const fixture = TestBed.createComponent(App);
-  const page: HTMLElement = fixture.nativeElement;
-  fixture.detectChanges();
-  await TestBed.inject(Router).navigateByUrl('/employees');
-  await fixture.whenStable();
-
-  async function follow(path: string) {
-    page.querySelector<HTMLAnchorElement>(`a[href="${path}"]`)!.click();
+it.each([
+  ['employee', 'emp12345', '***'],
+  ['hr', 'hr12345', '90000'],
+])(
+  'проверяет форму, вход, просмотр карточки и выход для %s',
+  async (username, password, salary) => {
+    const api = {
+      getEmployees: () => of(employees),
+      getEmployee: (id: string) => of(employees.find((person) => person.employeeId === id) ?? null),
+    };
+    const get = vi.fn(() => of(users));
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        ...appConfig.providers,
+        { provide: EmployeesApi, useValue: api },
+        { provide: HttpClient, useValue: { get } },
+      ],
+    });
+    const fixture = TestBed.createComponent(App);
+    const page: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
     await fixture.whenStable();
-  }
+    expect(router.url).toBe('/login');
+    const submit = page.querySelector('button')!;
+    submit.click();
+    await fixture.whenStable();
+    expect(page.querySelectorAll('[role="alert"]')).toHaveLength(2);
+    expect(get).not.toHaveBeenCalled();
 
-  await follow('/employees/1001');
-  expect(page.querySelector('dl')?.textContent).toContain('***');
-  expect(page.textContent).not.toContain('90000');
-  await follow('/employees');
-  Array.from(page.querySelectorAll('button'))
-    .find((button) => button.textContent.trim() === 'HR')!
-    .click();
-  await fixture.whenStable();
-  await follow('/employees/1001');
-  expect(page.querySelector('dl')?.textContent).toContain('90000');
-  await follow('/employees');
-  expect(page.querySelector('button[aria-pressed="true"]')?.textContent.trim()).toBe('HR');
-});
+    function fill(selector: string, value: string) {
+      const input = page.querySelector<HTMLInputElement>(selector)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    fill('#username', username);
+    fill('#password', 'wrong');
+    submit.click();
+    await vi.waitFor(() => expect(page.textContent).toContain('Неверный логин или пароль'));
+    fill('#password', password);
+    submit.click();
+    await vi.waitFor(() => expect(router.url).toBe('/employees'));
+    await fixture.whenStable();
+    expect(page.querySelector('tbody tr td:last-child')?.textContent.trim()).toBe(salary);
+    expect(page.querySelector('tbody')?.textContent).toContain('93800');
+    page.querySelector<HTMLAnchorElement>('a[href="/employees/1001"]')!.click();
+    await fixture.whenStable();
+    expect(page.querySelector('dl')?.textContent).toContain(salary);
+    page.querySelector<HTMLAnchorElement>('a[href="/employees"]')!.click();
+    await fixture.whenStable();
+    expect(page.querySelector('tbody tr td:last-child')?.textContent.trim()).toBe(salary);
+    page.querySelector('button')!.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/login');
+    expect(TestBed.inject(ViewerSession).user()).toBeNull();
+  },
+);

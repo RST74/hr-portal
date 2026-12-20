@@ -1,2 +1,5 @@
 <h1>{{ title }}</h1>
+@if (viewer.user()) {
+  <button type="button" (click)="auth.logout()">Выйти</button>
+}
 <router-outlet />

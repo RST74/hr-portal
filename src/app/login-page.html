@@ -1,0 +1,23 @@
+<h2>Вход</h2>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label for="username">Логин</label>
+  <input id="username" formControlName="username" autocomplete="username" required />
+  @if (form.controls.username.touched && form.controls.username.invalid) {
+    <p role="alert">Введите логин</p>
+  }
+  <label for="password">Пароль</label>
+  <input
+    id="password"
+    type="password"
+    formControlName="password"
+    autocomplete="current-password"
+    required
+  />
+  @if (form.controls.password.touched && form.controls.password.invalid) {
+    <p role="alert">Введите пароль</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  <button type="submit" [disabled]="pending()">{{ pending() ? 'Вход…' : 'Войти' }}</button>
+</form>

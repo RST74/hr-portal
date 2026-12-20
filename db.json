@@ -1,4 +1,20 @@
 {
+  "users": [
+    {
+      "id": "u0",
+      "username": "hr",
+      "role": "hr",
+      "employeeId": "1001",
+      "password": "0c7fad335afcec3d62c67739b3872bd850930b4fdf6db06b76941eeb6776ea32"
+    },
+    {
+      "id": "u1",
+      "username": "employee",
+      "role": "employee",
+      "employeeId": "1002",
+      "password": "148f7b7f2498e51ae33427fcb0e746143b6115c60956e67ec8e12346d4830006"
+    }
+  ],
   "employees": [
     {
       "id": "e0",

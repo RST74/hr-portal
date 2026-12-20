@@ -1,12 +1,17 @@
 import { Injectable, signal } from '@angular/core';
 import type { Employee, Role } from './models';
 
+export interface Viewer {
+  employeeId: string;
+  role: Role;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ViewerSession {
-  readonly currentEmployeeId = '1002';
-  readonly role = signal<Role>('employee');
+  readonly user = signal<Viewer | null>(null);
 
   canViewSalary(person: Employee): boolean {
-    return this.role() === 'hr' || person.employeeId === this.currentEmployeeId;
+    const user = this.user();
+    return user?.role === 'hr' || person.employeeId === user?.employeeId;
   }
 }

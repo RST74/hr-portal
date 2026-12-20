@@ -127,14 +127,14 @@ it.each([
     await respondToLogin();
     await vi.waitFor(() => expect(router.url).toBe('/employees'));
     await fixture.whenStable();
-    expect(page.querySelector('tbody tr td:last-child')?.textContent.trim()).toBe(salary);
+    expect(page.querySelector('tbody tr td:nth-child(4)')?.textContent.trim()).toBe(salary);
     expect(page.querySelector('tbody')?.textContent).toContain('93800');
     page.querySelector<HTMLAnchorElement>('a[href="/employees/1001"]')!.click();
     await fixture.whenStable();
     expect(page.querySelector('dl')?.textContent).toContain(salary);
     page.querySelector<HTMLAnchorElement>('a[href="/employees"]')!.click();
     await fixture.whenStable();
-    expect(page.querySelector('tbody tr td:last-child')?.textContent.trim()).toBe(salary);
+    expect(page.querySelector('tbody tr td:nth-child(4)')?.textContent.trim()).toBe(salary);
     const stored = JSON.parse(localStorage.getItem('hr-portal.viewer')!);
     expect(stored).toEqual({ role: username, employeeId: username === 'hr' ? '1001' : '1002' });
     expect(new ViewerSession().user()).toEqual(stored);

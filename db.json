@@ -21,21 +21,27 @@
       "employeeId": "1001",
       "fullName": "Иван Петрович Крылов",
       "position": "HR-менеджер",
-      "salary": 90000
+      "salary": 90000,
+      "phone": "+7 900 000 00 00",
+      "status": "active"
     },
     {
       "id": "e1",
       "employeeId": "1002",
       "fullName": "Анна Олеговна Белова",
       "position": "Инженер",
-      "salary": 93800
+      "salary": 93800,
+      "phone": "+7 900 000 00 01",
+      "status": "active"
     },
     {
       "id": "e2",
       "employeeId": "1003",
       "fullName": "Тимур Игоревич Волков",
       "position": "Дизайнер",
-      "salary": 97600
+      "salary": 97600,
+      "phone": "+7 900 000 00 02",
+      "status": "vacation"
     }
   ]
 }

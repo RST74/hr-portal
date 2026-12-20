@@ -1,3 +1,6 @@
+@if (viewer.user()?.role === 'hr') {
+  <button type="button" (click)="edit(null)">Добавить сотрудника</button>
+}
 @if (employees.isLoading()) {
   <p role="status">Загрузка…</p>
 } @else if (employees.error()) {
@@ -24,10 +27,13 @@
         <th scope="col">ФИО</th>
         <th scope="col">Должность</th>
         <th scope="col">Зарплата</th>
+        <th scope="col">Телефон</th>
+        <th scope="col">Статус</th>
+        <th scope="col">Действия</th>
       </tr>
     </thead>
     <tbody>
-      @for (person of filteredEmployees(); track person.employeeId) {
+      @for (person of filteredEmployees(); track person.id) {
         <tr>
           <td>{{ person.employeeId }}</td>
           <td>
@@ -41,10 +47,19 @@
               ***
             }
           </td>
+          <td>{{ person.phone }}</td>
+          <td>{{ statusLabels[person.status] }}</td>
+          <td>
+            @if (viewer.canEdit(person)) {
+              <button type="button" (click)="edit(person)">
+                {{ viewer.user()?.role === 'hr' ? 'Изменить' : 'Изменить телефон' }}
+              </button>
+            }
+          </td>
         </tr>
       } @empty {
         <tr>
-          <td colspan="4">Никого не нашли</td>
+          <td colspan="7">Никого не нашли</td>
         </tr>
       }
     </tbody>

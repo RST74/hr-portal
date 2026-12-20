@@ -15,6 +15,14 @@ export class EmployeesApi {
     return this.http.get<Employee[]>(this.url, { params }).pipe(map((rows) => rows[0] ?? null));
   }
 
+  createEmployee(data: Omit<Employee, 'id'>) {
+    return this.http.post<Employee>(this.url, data);
+  }
+
+  updateEmployee(id: string, changes: Partial<Omit<Employee, 'id'>>) {
+    return this.http.patch<Employee>(this.url + '/' + encodeURIComponent(id), changes);
+  }
+
   getEmployees(): Observable<Employee[]> {
     return this.http.get<Employee[]>(this.url);
   }

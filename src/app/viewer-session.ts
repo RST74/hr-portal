@@ -37,6 +37,11 @@ export class ViewerSession {
     }
   }
 
+  canEdit(person: Employee | null): boolean {
+    const user = this.user();
+    return user?.role === 'hr' || (!!person && user?.employeeId === person.employeeId);
+  }
+
   canViewSalary(person: Employee): boolean {
     const user = this.user();
     return user?.role === 'hr' || person.employeeId === user?.employeeId;

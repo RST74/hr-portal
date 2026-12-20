@@ -13,6 +13,10 @@
     <dd>{{ person.position }}</dd>
     <dt>Зарплата</dt>
     <dd>{{ viewer.canViewSalary(person) ? person.salary : '***' }}</dd>
+    <dt>Телефон</dt>
+    <dd>{{ person.phone }}</dd>
+    <dt>Статус</dt>
+    <dd>{{ statusLabels[person.status] }}</dd>
   </dl>
 } @else {
   <p>Сотрудник не найден</p>

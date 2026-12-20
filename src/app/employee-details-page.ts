@@ -2,6 +2,7 @@ import { Component, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { EmployeesApi } from './employees-api';
+import { ViewerSession } from './viewer-session';
 
 @Component({
   selector: 'app-employee-details-page',
@@ -9,6 +10,7 @@ import { EmployeesApi } from './employees-api';
   templateUrl: './employee-details-page.html',
 })
 export class EmployeeDetailsPage {
+  readonly viewer = inject(ViewerSession);
   readonly employeeId = input.required<string>();
   private readonly api = inject(EmployeesApi);
   readonly employee = rxResource({

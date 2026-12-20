@@ -1,8 +1,18 @@
 <div role="group" aria-label="Роль для просмотра">
-  <button type="button" [attr.aria-pressed]="role() === 'employee'" (click)="role.set('employee')">
+  <button
+    type="button"
+    [attr.aria-pressed]="viewer.role() === 'employee'"
+    (click)="viewer.role.set('employee')"
+  >
     Сотрудник
   </button>
-  <button type="button" [attr.aria-pressed]="role() === 'hr'" (click)="role.set('hr')">HR</button>
+  <button
+    type="button"
+    [attr.aria-pressed]="viewer.role() === 'hr'"
+    (click)="viewer.role.set('hr')"
+  >
+    HR
+  </button>
 </div>
 
 @if (employees.isLoading()) {
@@ -42,7 +52,7 @@
           </td>
           <td>{{ person.position }}</td>
           <td>
-            @if (canViewSalary(person)) {
+            @if (viewer.canViewSalary(person)) {
               {{ person.salary }}
             } @else {
               ***

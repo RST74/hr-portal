@@ -11,6 +11,8 @@
     <dd>{{ person.employeeId }}</dd>
     <dt>Должность</dt>
     <dd>{{ person.position }}</dd>
+    <dt>Зарплата</dt>
+    <dd>{{ viewer.canViewSalary(person) ? person.salary : '***' }}</dd>
   </dl>
 } @else {
   <p>Сотрудник не найден</p>

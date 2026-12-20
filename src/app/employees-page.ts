@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { EmployeesApi } from './employees-api';
-import type { Employee, Role } from './models';
+import { ViewerSession } from './viewer-session';
 
 @Component({
   selector: 'app-employees-page',
@@ -10,8 +10,7 @@ import type { Employee, Role } from './models';
   templateUrl: './employees-page.html',
 })
 export class EmployeesPage {
-  readonly currentEmployeeId = '1002';
-  readonly role = signal<Role>('employee');
+  readonly viewer = inject(ViewerSession);
   private readonly api = inject(EmployeesApi);
   readonly employees = rxResource({ stream: () => this.api.getEmployees(), defaultValue: [] });
   readonly query = signal('');
@@ -25,8 +24,4 @@ export class EmployeesPage {
           person.position.toLowerCase().includes(term),
       );
   });
-
-  canViewSalary(person: Employee): boolean {
-    return this.role() === 'hr' || person.employeeId === this.currentEmployeeId;
-  }
 }
